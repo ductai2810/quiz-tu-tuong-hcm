@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz 100 Câu Tư Tưởng Hồ Chí Minh — Luyện Tập Kiểu Wayground / Quizizz</title>
+  <meta name="description" content="Ứng dụng ôn tập 100 câu hỏi trắc nghiệm Tư tưởng Hồ Chí Minh với chế độ Quizizz Practice, Streak, Power-ups, làm lại câu sai, thi thử bấm giờ và Flashcards." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" id="btnBrandHome">
+        <div class="brand-logo">100</div>
+        <div>
+          <div class="brand-name">Quiz Tư Tưởng HCM</div>
+          <div class="brand-meta">100 câu trọng tâm · Phong cách Wayground / Quizizz</div>
+        </div>
+      </button>
+
+      <nav class="nav-pills" aria-label="Điều hướng chính">
+        <button type="button" class="nav-pill is-active" data-nav="lobby" id="navLobby">Luyện tập</button>
+        <button type="button" class="nav-pill" data-nav="flashcards" id="navFlashcards">Flashcards</button>
+        <button type="button" class="nav-pill" data-nav="bank" id="navBank">Tra cứu 100 câu</button>
+        <button type="button" class="nav-pill" id="btnSoundToggle" title="Bật/tắt âm thanh">🔊 Âm thanh</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LOBBY VIEW -->
+    <section id="viewLobby" class="view is-active">
+      <div class="lobby-grid">
+        <div class="card">
+          <h1>Ôn tập 100 câu Tư tưởng Hồ Chí Minh</h1>
+          <p class="subtitle">Chọn chế độ chơi kiểu Wayground / Quizizz (tính điểm tốc độ, Streak, Power-ups, làm lại câu sai) hoặc Thi thử chấm thang điểm 10.</p>
+
+          <div class="config-group">
+            <span class="config-label">1. Chế độ làm bài</span>
+            <div class="mode-pair" id="modeSelector">
+              <button type="button" class="mode-choice is-selected" data-mode="practice" id="modePractice">
+                <div class="mode-choice-title">⚡ Luyện tập Quizizz</div>
+                <div class="mode-choice-desc">Hiện đáp án + mẹo nhớ ngay, có điểm tốc độ, Streak, Power-ups &amp; làm lại câu sai.</div>
+              </button>
+              <button type="button" class="mode-choice" data-mode="exam" id="modeExam">
+                <div class="mode-choice-title">📝 Thi thử bấm giờ</div>
+                <div class="mode-choice-desc">Ẩn đáp án khi làm, có bảng câu hỏi, đánh dấu phân vân &amp; chấm thang điểm 10.</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">2. Chọn nhóm câu hỏi</span>
+            <div class="chip-row" id="catChips"></div>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">3. Số lượng / Khoảng câu</span>
+            <div class="chip-row" id="countChips"></div>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">4. Thời gian mỗi câu (chế độ Luyện tập)</span>
+            <div class="chip-row" id="timerChips"></div>
+          </div>
+
+          <div class="toggle-grid">
+            <label class="toggle-item">
+              <span>Trộn thứ tự câu hỏi</span>
+              <input type="checkbox" id="optShuffleQ" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Trộn 4 đáp án A–D</span>
+              <input type="checkbox" id="optShuffleOpts" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Bật Power-ups (50/50, x2...)</span>
+              <input type="checkbox" id="optPowerups" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Tự hiện Mẹo nhớ sau khi chọn</span>
+              <input type="checkbox" id="optShowNote" checked />
+            </label>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btnStartQuiz" style="width: 100%; padding: 13px 20px; font-size: 15.5px;">
+            Bắt đầu làm bài ngay
+          </button>
+        </div>
+
+        <aside style="display: grid; gap: 16px;">
+          <div class="card">
+            <h2>Tiến độ của bạn</h2>
+            <div class="kpi-grid">
+              <div class="kpi">
+                <div class="kpi-label">Đã thuộc</div>
+                <div class="kpi-val is-success" id="kpiMastered">0/100</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Câu hay sai</div>
+                <div class="kpi-val is-danger" id="kpiWrong">0</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Điểm cao nhất</div>
+                <div class="kpi-val is-primary" id="kpiBestScore">0</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Chuỗi Streak kỷ lục</div>
+                <div class="kpi-val is-warning" id="kpiBestStreak">0 🔥</div>
+              </div>
+            </div>
+
+            <div class="quick-drills">
+              <button type="button" class="btn btn-soft" id="btnDrillWrong">
+                🎯 Ôn ngay các câu đã làm sai (<span id="wrongBtnCount">0</span>)
+              </button>
+              <button type="button" class="btn" id="btnDrillBookmarks">
+                ⭐ Ôn các câu đã đánh dấu sao (<span id="bookmarkBtnCount">0</span>)
+              </button>
+              <button type="button" class="btn" id="btnDrillTraps">
+                ⚠️ Luyện riêng các câu "Bẫy hay nhầm" (<span id="trapBtnCount">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+              <h2 style="margin:0;">Lịch sử gần đây</h2>
+              <button type="button" class="btn btn-xs" id="btnResetProgress">Đặt lại</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- QUIZ STAGE VIEW -->
+    <section id="viewQuiz" class="view">
+      <div class="stage-hud">
+        <div class="hud-group">
+          <button type="button" class="btn btn-sm" id="btnQuitQuiz">← Thoát</button>
+          <span class="hud-pill" id="hudProgress">Câu 1 / 20</span>
+          <span class="hud-pill is-score" id="hudScore">🏆 0 điểm</span>
+          <span class="hud-pill is-streak" id="hudStreak">🔥 0</span>
+        </div>
+        <div class="hud-group">
+          <span class="hud-pill" id="hudTimer">⏱ 30s</span>
+          <button type="button" class="btn btn-sm" id="btnFlagQ">⭐ Đánh dấu</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSubmitExam" style="display:none;">Nộp bài</button>
+        </div>
+      </div>
+
+      <div class="timer-bar-wrap" id="timerBarWrap">
+        <div class="timer-bar-fill" id="timerBarFill"></div>
+      </div>
+
+      <div class="stage-layout" id="stageLayout">
+        <div class="question-box">
+          <div class="q-meta">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span class="cat-badge" id="qCatBadge">Lý luận</span>
+              <span class="cat-badge" id="qIdBadge">Câu gốc #1</span>
+              <span class="cat-badge" id="qRedemptionBadge" style="display:none;background:#fef3c7;color:#92400e;">♻️ Câu gỡ điểm (Redemption)</span>
+            </div>
+            <span style="font-size:12px;color:var(--ink-muted);">Phím tắt: 1–4 chọn · Enter câu tiếp</span>
+          </div>
+
+          <div class="q-prompt" id="qPrompt"></div>
+          <div class="tiles-grid" id="tilesGrid"></div>
+
+          <div class="powerup-bar" id="powerupBar">
+            <span style="font-size:12px;font-weight:700;color:var(--ink-muted);">Trợ giúp:</span>
+            <button type="button" class="powerup-btn" id="pu5050">✂️ 50/50 (<span id="pu5050Count">2</span>)</button>
+            <button type="button" class="powerup-btn" id="puDouble">⚡ x2 Điểm (<span id="puDoubleCount">2</span>)</button>
+            <button type="button" class="powerup-btn" id="puFreeze">❄️ Đóng băng (<span id="puFreezeCount">2</span>)</button>
+            <button type="button" class="powerup-btn" id="puShield">🛡️ Cứu mạng (<span id="puShieldCount">1</span>)</button>
+          </div>
+
+          <div class="feedback-banner" id="feedbackBanner" style="display:none;">
+            <div class="feedback-head">
+              <span id="feedbackTitle">Chính xác!</span>
+              <span id="feedbackPoints">+950 điểm</span>
+            </div>
+            <div class="feedback-note" id="feedbackNote"></div>
+          </div>
+
+          <div class="stage-footer">
+            <button type="button" class="btn btn-sm" id="btnPrevQ">← Câu trước</button>
+            <button type="button" class="btn btn-primary" id="btnNextQ">Câu tiếp theo →</button>
+          </div>
+        </div>
+
+        <aside class="nav-box" id="navBox">
+          <div style="font-weight:800;font-size:14px;">Danh sách câu hỏi</div>
+          <div class="nav-grid" id="navGrid"></div>
+          <div style="font-size:12px;color:var(--ink-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+            <span>● Chấm cam: đã đánh dấu</span>
+            <span id="navStats">0/0 đã làm</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SUMMARY VIEW -->
+    <section id="viewSummary" class="view">
+      <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+          <div>
+            <h1 id="sumHeading">Hoàn thành lượt luyện tập!</h1>
+            <p class="subtitle" id="sumSubtitle" style="margin-bottom:0;"></p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnRedeemWrong">♻️ Làm lại các câu sai ngay</button>
+            <button type="button" class="btn" id="btnPlayAgain">Chơi lại lượt mới</button>
+            <button type="button" class="btn" id="btnBackLobby">Về trang chính</button>
+          </div>
+        </div>
+
+        <div class="accuracy-bar" aria-label="Tỷ lệ chính xác">
+          <div class="accuracy-fill" id="sumAccuracyFill" style="width:0%;"></div>
+        </div>
+
+        <div class="summary-kpis">
+          <div class="kpi">
+            <div class="kpi-label">Tỷ lệ chính xác</div>
+            <div class="kpi-val is-success" id="sumAccuracy">0%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Điểm quy đổi (thang 10)</div>
+            <div class="kpi-val is-primary" id="sumGrade10">0.0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Tổng điểm Quizizz</div>
+            <div class="kpi-val" id="sumPoints">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Streak cao nhất</div>
+            <div class="kpi-val is-warning" id="sumBestStreak">0 🔥</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <h2 style="margin:0;">Xem lại chi tiết đáp án &amp; Mẹo nhớ</h2>
+        <div class="chip-row" id="reviewFilterChips">
+          <button type="button" class="chip is-active" data-rfilter="all">Tất cả</button>
+          <button type="button" class="chip" data-rfilter="wrong">Chỉ câu sai</button>
+          <button type="button" class="chip" data-rfilter="correct">Chỉ câu đúng</button>
+        </div>
+      </div>
+      <div id="reviewList"></div>
+    </section>
+
+    <!-- FLASHCARDS VIEW -->
+    <section id="viewFlashcards" class="view">
+      <div class="flashcard-stage">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h1 style="margin:0 0 4px;font-size:23px;">Flashcards 100 câu Tư tưởng HCM</h1>
+            <div style="font-size:13px;color:var(--ink-muted);">Nhấn vào thẻ hoặc phím Space để lật xem đáp án đúng và mẹo nhớ.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select class="select" id="fcCatSelect" aria-label="Lọc nhóm flashcard">
+              <option value="all">Tất cả 100 thẻ</option>
+              <option value="wrong">Chỉ câu hay sai</option>
+              <option value="trap">Chỉ câu bẫy dễ nhầm</option>
+              <option value="Lý luận">Lý luận</option>
+              <option value="Điền từ">Điền từ</option>
+              <option value="Mốc năm">Mốc năm</option>
+              <option value="Tác phẩm">Tác phẩm</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btnFcShuffle">🔀 Trộn thẻ</button>
+          </div>
+        </div>
+
+        <div class="flashcard-card" id="fcCard" tabindex="0">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="cat-badge" id="fcMeta">Câu #1 · Lý luận</span>
+            <span style="font-size:12.5px;font-weight:700;color:var(--ink-muted);" id="fcIndex">1 / 100</span>
+          </div>
+          <div id="fcBody" style="font-size:18.5px;font-weight:700;margin:20px 0;line-height:1.55;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--ink-muted);">
+            <span id="fcSideHint">Nhấn để lật xem đáp án &amp; mẹo nhớ</span>
+            <span id="fcStatus"></span>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn" id="btnFcPrev">← Thẻ trước</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft" id="btnFcMarkWrong">Cần ôn lại</button>
+            <button type="button" class="btn btn-success" id="btnFcMarkKnown">✓ Đã thuộc</button>
+          </div>
+          <button type="button" class="btn" id="btnFcNext">Thẻ sau →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUESTION BANK / SEARCH VIEW -->
+    <section id="viewBank" class="view">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <h1 style="margin:0 0 4px;font-size:23px;">Tra cứu nhanh 100 câu hỏi &amp; Mẹo nhớ</h1>
+          <div style="font-size:13px;color:var(--ink-muted);">Tìm theo từ khóa, lọc câu bẫy hay nhầm, xuất/nhập JSON ngân hàng câu hỏi.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="btnExportJson">⬇ Xuất JSON</button>
+          <label class="btn btn-sm" for="inputImportJson">⬆ Nhập JSON</label>
+          <input type="file" id="inputImportJson" accept=".json" style="display:none;" />
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" class="input" id="bankSearch" placeholder="Tìm câu hỏi, đáp án, năm, tác phẩm, mẹo nhớ..." style="flex:1;min-width:220px;" />
+        <select class="select" id="bankCatFilter" aria-label="Lọc theo phân loại">
+          <option value="all">Tất cả nhóm</option>
+          <option value="Lý luận">Lý luận</option>
+          <option value="Điền từ">Điền từ</option>
+          <option value="Mốc năm">Mốc năm</option>
+          <option value="Tác phẩm">Tác phẩm</option>
+          <option value="trap">⚠️ Chỉ câu bẫy / dễ nhầm</option>
+          <option value="wrong">❌ Chỉ câu đã làm sai</option>
+          <option value="bookmark">⭐ Đã đánh dấu sao</option>
+        </select>
+        <button type="button" class="btn btn-sm" id="btnBankToggleAns">👁 Ẩn/Hiện đáp án</button>
+      </div>
+
+      <div id="bankCountText" style="font-size:13px;color:var(--ink-muted);margin-bottom:10px;"></div>
+      <div id="bankList"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/questions.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
